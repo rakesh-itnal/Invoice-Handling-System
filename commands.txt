@@ -1,0 +1,17 @@
+# this below commands where to get this step 0 branch
+1. git branch <repo-url>
+2. cd crossexam-project
+3. git switch build/step-0-start
+4. ls #to check what are all files are present in the step0
+
+
+## check whether the project is using the docker(default) or the docker linux,
+    if its using the docker linux then make it use the docker default
+1. docker context ls
+2. docker info(to check which docker the current project is using)
+
+   #To switch to default use the below command
+1. docker context use default
+2. docker info (if you see the server information then its using the docker default)
+
+
