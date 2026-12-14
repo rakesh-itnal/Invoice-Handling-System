@@ -14,4 +14,70 @@
 1. docker context use default
 2. docker info (if you see the server information then its using the docker default)
 
+##moving to step 1 such that pushing the step 0 to my repo and moving to the step1
+git branch --show-current
 
+#Check remote repositories
+git remote -v
+You may see:
+origin  https://github.com/mayank953/crossexam-project.git (fetch)
+origin  https://github.com/mayank953/crossexam-project.git (push)
+
+
+#Since your existing origin points to the original developer, rename it to upstream.
+git remote rename origin upstream
+Now add your own GitHub repository:
+git remote add origin https://github.com/YOUR-USERNAME/crossexam-project.git
+
+#git remote -v
+Expected structure:
+origin    https://github.com/YOUR-USERNAME/crossexam-project.git (fetch)
+origin    https://github.com/YOUR-USERNAME/crossexam-project.git (push)
+upstream  https://github.com/mayank953/crossexam-project.git (fetch)
+upstream  https://github.com/mayank953/crossexam-project.git (push)
+
+#Understand the difference:
+Remote	           Purpose
+origin	           Your GitHub repository
+upstream	       Original developer's repository
+
+#Now stage your changes:
+git add -A
+
+
+#Check staged files:
+git status
+
+#Commit:
+git commit -m "Update Step 0 project configuration"
+
+
+#Push Step 0 to your GitHub account:
+git push -u origin build/step-0-start
+
+#First, fetch the latest branch information:
+git fetch upstream
+
+
+#List all remote branches:
+git branch -r
+
+#Now switch to Step 1:
+git switch -c build/step-1-one-agent --track upstream/build/step-1-one-agent
+
+#Now push this branch to your own repository:
+git push -u origin build/step-1-one-agent
+
+#To return to Step 0:
+git switch build/step-0-start
+
+
+#To move to Step 1:
+git switch build/step-1-one-agent
+
+#To push new changes in Step 0:
+git switch build/step-0-start
+git add -A
+git commit -m "Update Step 0 implementation"
+git push
+  
