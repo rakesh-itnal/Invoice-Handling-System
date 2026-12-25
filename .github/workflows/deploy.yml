@@ -1,4 +1,4 @@
-# Deploys main to GKE after CI passes. Authentication is Workload Identity Federation:
+# Deploys main to GKE when started by hand from the Actions tab (GKE costs money while it runs). Authentication is Workload Identity Federation:
 # no service-account JSON key exists anywhere.
 #
 # Settings > Secrets and variables > Actions, on the Variables or the Secrets tab (either works;
@@ -12,10 +12,6 @@
 name: deploy
 
 on:
-  workflow_run:
-    workflows: [ci]
-    branches: [main]
-    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -34,12 +30,10 @@ env:
   PUBLIC_WEB: ${{ vars.PUBLIC_WEB || secrets.PUBLIC_WEB }}
   CLUSTER: crossexam-gke
   NAMESPACE: crossexam
-  # A workflow_run starts on the newest commit of main; deploy the commit CI actually tested.
-  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+  SHA: ${{ github.sha }}
 
 jobs:
   deploy:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check repository settings
