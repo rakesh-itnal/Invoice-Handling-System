@@ -6,6 +6,7 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import { Toaster } from "sonner";
 import { Layout } from "./components/Layout";
 import { useScheme } from "./lib/colorScheme";
+import { loadSession } from "./lib/identity";
 import { Batches } from "./pages/Batches";
 import { ExportPage } from "./pages/Export";
 import { Monitoring } from "./pages/Monitoring";
@@ -42,6 +43,8 @@ function ThemedToaster() {
   const scheme = useScheme();
   return <Toaster theme={scheme} richColors closeButton position="top-right" toastOptions={{ style: { borderRadius: 16 } }} />;
 }
+
+await loadSession();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -176,22 +176,42 @@ function NavItem({
 }
 
 function IdentityCard() {
-  const { name, role } = useIdentity();
-  const roles: [Role, string][] = [["ap_executive", "AP executive"], ["finance_manager", "Finance manager"]];
+  const { name, role, managed } = useIdentity();
   return (
     <div className="rounded-lg border border-white/10 bg-white/5 p-3">
       <div className="flex items-center gap-2.5">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-600 text-xs font-semibold text-white">{initials(name || "?")}</span>
         <div className="min-w-0 flex-1">
           <p className="text-[10.5px] font-semibold tracking-[0.1em] text-slate-500 uppercase">Signed in as</p>
-          <input
-            value={name}
-            onChange={(e) => setIdentity({ name: e.target.value })}
-            aria-label="Your name"
-            className="w-full truncate bg-transparent text-sm font-medium text-white outline-none"
-          />
+          {managed ? (
+            <p className="truncate text-sm font-medium text-white">{name}</p>
+          ) : (
+            <input
+              value={name}
+              onChange={(e) => setIdentity({ name: e.target.value })}
+              aria-label="Your name"
+              className="w-full truncate bg-transparent text-sm font-medium text-white outline-none"
+            />
+          )}
         </div>
       </div>
+      {managed ? (
+        <form method="post" action="/logout" className="mt-3 flex items-center justify-between gap-2">
+          <span className="text-xs text-slate-300">{ROLE_LABELS[role]}</span>
+          <button className="rounded border border-white/15 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/10">Sign out</button>
+        </form>
+      ) : (
+        <RoleSwitch role={role} />
+      )}
+    </div>
+  );
+}
+
+/** Local use only: act as either role without a password. */
+function RoleSwitch({ role }: { role: Role }) {
+  const roles: [Role, string][] = [["ap_executive", "AP executive"], ["finance_manager", "Finance manager"]];
+  return (
+    <>
       <div role="radiogroup" aria-label="Role" className="mt-3 flex gap-0.5 rounded-md bg-black/25 p-0.5">
         {roles.map(([value, label]) => (
           <button
@@ -209,8 +229,8 @@ function IdentityCard() {
           </button>
         ))}
       </div>
-      <p className="mt-2.5 text-[11px] leading-snug text-slate-500">Demo sign-in. On Google Cloud, Identity-Aware Proxy supplies the real identity.</p>
-    </div>
+      <p className="mt-2.5 text-[11px] leading-snug text-slate-500">Local mode: no password. Set WEB_USERS before you put this online.</p>
+    </>
   );
 }
 

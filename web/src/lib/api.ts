@@ -42,6 +42,7 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
   const headers = new Headers(init.headers);
   for (const [k, v] of Object.entries(identityHeaders())) headers.set(k, v);
   const res = await fetch(BASE + path, { ...init, headers });
+  if (res.status === 401) location.assign("/login"); // the sign-in ran out
   if (!res.ok) {
     let body: unknown = null;
     try {

@@ -3,6 +3,7 @@ FastAPI service. The browser never talks to the API directly, so on Google Cloud
 private: this server attaches a Google identity token for the web service account.
 
 Only the endpoints the screen uses are forwarded; /admin and /metrics stay internal.
+With WEB_USERS set, everything needs a sign-in and the role comes from the server (app/ui/auth.py).
 
     cd web && npm ci && npm run build
     uvicorn app.ui.server:app --port 8080
@@ -21,8 +22,17 @@ from starlette.applications import Starlette
 from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
+from starlette.responses import (
+    FileResponse,
+    JSONResponse,
+    PlainTextResponse,
+    RedirectResponse,
+    Response,
+    StreamingResponse,
+)
 from starlette.routing import Route
+
+from app.ui import auth as signin
 
 API = os.environ.get("API_URL", "http://localhost:8000").rstrip("/")
 DIST = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "web" / "dist")).resolve()
@@ -37,6 +47,7 @@ TOKEN_TTL_SECONDS = 1800  # identity tokens last an hour
 
 client = httpx.AsyncClient(timeout=httpx.Timeout(300.0, connect=10.0))
 _token: tuple[str, float] | None = None
+auth = signin.Auth.from_env()
 
 
 def _fetch_id_token() -> str:
@@ -56,12 +67,31 @@ async def id_token() -> str | None:
     return _token[0]
 
 
+async def me(request: Request) -> Response:
+    """Who the server says you are. Without sign-in the screen keeps its own name and role switch."""
+    if not auth.enabled:
+        return JSONResponse({"managed": False})
+    user = auth.current(request)
+    if user is None:
+        return JSONResponse({"detail": "Sign in first."}, status_code=401)
+    return JSONResponse({"managed": True, "name": user.name, "role": user.role}, headers={"Cache-Control": "no-store"})
+
+
+async def login(request: Request) -> Response:
+    return await signin.login(request, auth)
+
+
 async def proxy(request: Request) -> Response:
     path = request.path_params["path"]
+    user = auth.current(request) if auth.enabled else None
+    if auth.enabled and user is None:
+        return JSONResponse({"detail": "Sign in first."}, status_code=401)
     if path.split("/", 1)[0] not in ALLOWED_PREFIXES:
         return JSONResponse({"detail": "Not found"}, status_code=404)
     url = f"{API}/{path}" + (f"?{request.url.query}" if request.url.query else "")
-    headers = {k: v for k, v in request.headers.items() if k.lower() in FORWARD_REQUEST}
+    headers = {k.lower(): v for k, v in request.headers.items() if k.lower() in FORWARD_REQUEST}
+    if user:  # whatever the browser claimed, the API gets the signed-in person
+        headers |= {"x-user": user.name, "x-role": user.role}
     token = await id_token()
     if token:
         headers["authorization"] = f"Bearer {token}"
@@ -81,6 +111,8 @@ async def proxy(request: Request) -> Response:
 async def spa(request: Request) -> Response:
     """Built files as they are; any other path gets index.html so the router can handle it."""
     rel = request.path_params.get("path", "")
+    if auth.enabled and rel != "favicon.svg" and auth.current(request) is None:
+        return RedirectResponse("/login", status_code=303)
     target = (DIST / rel).resolve()
     if rel and target.is_file() and DIST in target.parents:
         immutable = rel.startswith("assets/")  # hashed names: safe to cache forever
@@ -108,6 +140,9 @@ async def lifespan(_app: Starlette):
 app = Starlette(
     routes=[
         Route("/healthz", healthz),
+        Route("/login", login, methods=["GET", "POST"]),
+        Route("/logout", signin.logout, methods=["POST"]),
+        Route("/api/me", me),
         Route("/api/{path:path}", proxy, methods=["GET", "POST", "PUT", "PATCH", "DELETE"]),
         Route("/{path:path}", spa),
     ],
