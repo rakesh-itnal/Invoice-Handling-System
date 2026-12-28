@@ -1,6 +1,6 @@
 # CrossExam -- Step 1: one agent
 
-Step 1 of 8 in the branch-by-branch build. &larr; [Step 0](https://github.com/mayank953/crossexam-project/tree/build/step-0-start) &middot; [Map](https://github.com/mayank953/crossexam-project/tree/build/map) &middot; [Step 2 &rarr;](https://github.com/mayank953/crossexam-project/tree/build/step-2-three-fixes) &middot; [The finished system (main)](https://github.com/mayank953/crossexam-project/tree/main)
+Step 1 of 8 in the branch-by-branch build. &larr; [Step 0](https://github.com/rakesh-itnal/Invoice-Handling-System/tree/build/step-0-start) &middot; [Map](https://github.com/mayank953/crossexam-project/tree/build/map) &middot; [Step 2 &rarr;](https://github.com/rakesh-itnal/Invoice-Handling-System/tree/build/step-2-three-fixes) &middot; [The finished system (main)](https://github.com/rakesh-itnal/Invoice-Handling-System/tree/main)
 
 ## Why this step exists
 
@@ -38,7 +38,7 @@ flowchart LR
 ## Requirements
 
 - **Docker Desktop**, running.
-- **A Gemini key**, in `.env` (`make setup` on [step 0](https://github.com/mayank953/crossexam-project/tree/build/step-0-start) creates the file; paste your key in).
+- **A Gemini key**, in `.env` (`make setup` on [step 0](https://github.com/rakesh-itnal/Invoice-Handling-System/tree/build/step-0-start) creates the file; paste your key in).
 - **About 9 seconds of model time for nine files**, roughly **US$0.003** in total (under a rupee) -- measured on a real run.
 
 ## Run it
@@ -58,7 +58,7 @@ po_number='PO-40002' total=700010.85   (2.0 s)
 
 ## What it gets wrong
 
-The same agent is asked for an **invoice** form on every paper, including an e-way bill and a lorry receipt, which are not invoices. Their fields come back empty or wrong, and nothing is saved -- run it twice and you pay twice. That is exactly what [step 2](https://github.com/mayank953/crossexam-project/tree/build/step-2-three-fixes) fixes, with no new part.
+The same agent is asked for an **invoice** form on every paper, including an e-way bill and a lorry receipt, which are not invoices. Their fields come back empty or wrong, and nothing is saved -- run it twice and you pay twice. That is exactly what [step 2](https://github.com/rakesh-itnal/Invoice-Handling-System/tree/build/step-2-three-fixes) fixes, with no new part.
 
 ## Go deeper
 
