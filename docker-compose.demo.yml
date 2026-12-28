@@ -1,0 +1,30 @@
+# Settings for showing the project online (scripts/demo.sh uses this file):
+#   - only the web screen is reachable; the database, Redis, the API and Flower are not
+#   - the web screen does not start without sign-in (WEB_USERS)
+#   - small worker pools, so everything fits a free 2-core, 8 GB machine
+services:
+  postgres:
+    ports: !reset []
+
+  redis:
+    ports: !reset []
+
+  api:
+    ports: !reset []
+
+  web:
+    environment:
+      WEB_USERS: ${WEB_USERS:?run scripts/demo.sh, it creates the sign-ins}
+      SESSION_SECRET: ${SESSION_SECRET:?run scripts/demo.sh, it creates the secret}
+    restart: unless-stopped
+
+  worker-reader:
+    environment:
+      CELERY_CONCURRENCY: "2"
+
+  worker-agent:
+    environment:
+      CELERY_CONCURRENCY: "2"
+
+  flower:
+    ports: !override ["127.0.0.1:5555:5555"]

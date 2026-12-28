@@ -1,0 +1,15 @@
+{
+  "name": "Invoice Handling System demo",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "secrets": {
+    "GOOGLE_API_KEY": {
+      "description": "Your Gemini API key. It stays in your codespace.",
+      "documentationUrl": "https://aistudio.google.com/apikey"
+    }
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": { "8080": { "label": "Web screen", "onAutoForward": "notify" } },
+  "postAttachCommand": "echo 'Start the demo with:  sh scripts/demo.sh'"
+}
