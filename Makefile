@@ -3,7 +3,7 @@
 #   make up         build and start everything (web 8080, API 8000, Flower 5555)
 #   make demo-data  generate demo papers + matching master data   (N=10 shipments by default)
 #   make demo-fixed copy the exact demo papers from demo-data/ (same bytes as the course) and load master data
-#   make test       run the 25 tests with the scripted model: no key, no cost
+#   make test       run the 38 tests with the scripted model: no key, no cost
 #   make eval       score the latest batch against the generator's ground truth
 #   make down       stop;  make reset  stop and delete all data
 N ?= 10

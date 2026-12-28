@@ -19,6 +19,21 @@ graph LR
 
 ---
 
+## What I added
+
+By [Rakesh Itnal](https://github.com/rakesh-itnal), on top of the base system:
+
+| Change | Why | Where |
+|---|---|---|
+| **Sign-in with roles enforced on the server** | The role used to come from the browser, so any visitor could act as finance manager and approve payments above the limit | `app/ui/auth.py`, `app/ui/server.py`, 13 tests in `tests/test_ui_server.py` |
+| **One-command online demo** | Runs the full stack on a free machine with only the web screen reachable | `scripts/demo.sh`, `docker-compose.demo.yml`, `.devcontainer/` |
+| **Hosting guide** | What runs where, what it costs and what to watch | [docs/HOSTING.md](docs/HOSTING.md) |
+| **Security updates** | The PDF viewer had a known hole that ran code from a malicious PDF | `web/package.json` |
+| **CI repaired** | A lint error stopped every run before the tests | `ladder/step2_three_small_fixes.py` |
+| **Manual cloud deploys** | A green build on `main` would have started a deploy to a paid cluster | `.github/workflows/deploy.yml` |
+
+---
+
 ## Contents
 1. [What it does](#what-it-does)
 2. [Architecture](#architecture)
@@ -88,19 +103,21 @@ Prerequisites: Docker Desktop and a Gemini API key. Python 3.12+ and Node.js 20.
 ### macOS and Linux
 
 ```bash
-cd crossexam-project
+git clone https://github.com/rakesh-itnal/Invoice-Handling-System.git
+cd Invoice-Handling-System
 make setup          # creates .env from the template
 # open .env and set GOOGLE_API_KEY
 make up             # builds the image and starts everything
 make demo-data      # 10 demo shipments (about 50 files) and the matching master data
-make test           # 25 tests with a scripted model: no key, no cost
+make test           # 38 tests with a scripted model: no key, no cost
 ```
 `make demo-data N=60` generates the full set (about 300 files). `make monitoring` adds Prometheus and Grafana, `make eval` scores the latest batch against the generator's ground truth, `make down` stops the stack and `make reset` also deletes its data.
 
 ### Windows (Command Prompt)
 
 ```cmd
-cd crossexam-project
+git clone https://github.com/rakesh-itnal/Invoice-Handling-System.git
+cd Invoice-Handling-System
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-dev.txt
@@ -347,7 +364,7 @@ kubectl -n crossexam port-forward svc/crossexam-web 8080:80
 ```
 Then open http://localhost:8080. Flower is always private: `kubectl -n crossexam port-forward svc/crossexam-flower 5555`, then http://localhost:5555.
 
-**Access:** nothing is public unless you set `PUBLIC_WEB` (Actions variable or secret) to `true`. Anyone with the address can use it, and the API trusts the role the screen sends, so for real users put Identity-Aware Proxy and HTTPS in front of it (see `infra/k8s/public`). Removing `PUBLIC_WEB` does not remove the load balancer; `kubectl -n crossexam delete ingress crossexam-web` does.
+**Access:** nothing is public unless you set `PUBLIC_WEB` (Actions variable or secret) to `true`. Anyone with the address can use it, and the API trusts the role the screen sends, so for real users set `WEB_USERS` (sign-in, see [docs/HOSTING.md](docs/HOSTING.md)) or put Identity-Aware Proxy and HTTPS in front of it (see `infra/k8s/public`). Removing `PUBLIC_WEB` does not remove the load balancer; `kubectl -n crossexam delete ingress crossexam-web` does.
 
 ### Scaling the workers
 
@@ -414,7 +431,7 @@ app/
   observability/ logging.py, metrics.py, tracing.py
   rules/         match_engine.py, validation.py, dedupe.py, normalize.py
   services/      pipeline.py (every step), grouping.py, packs.py, quality.py
-  ui/            server.py (serves the web screen, forwards /api to the API)
+  ui/            server.py (serves the web screen, forwards /api to the API), auth.py (sign-in)
   workers/       celery_app.py, tasks.py, ratelimit.py
 web/             the web screen: React + TypeScript (src/pages, src/components)
 datagen/         test-data generator (all formats, planted problems, ground truth)
@@ -440,7 +457,7 @@ Honest notes for anyone building on this:
 - **Verified here:** unit tests and the full end-to-end test pass against PostgreSQL 16 + pgvector and Redis, and a multi-process run (API and two Celery worker pools) processed 155 files into 30 packs with every planted problem caught. `terraform validate` passes, and the rendered Kubernetes manifests pass strict schema validation (kubeconform). **Not verified here:** real Gemini calls (no key in the build environment), `docker build`, and a live `terraform apply` and GKE rollout (run one before relying on it).
 - **Model IDs and prices** change often. Check them before you rely on them.
 - **Schema changes** use `init_db()` (create-if-missing). Add Alembic migrations before changing tables on a live database.
-- **Authentication** in the API trusts `X-User`/`X-Role` headers from the web screen. On GKE the API has no external address, so only the web screen is reachable (port-forward, or the optional public load balancer); put IAP in front of it for real users.
+- **Authentication** in the API trusts `X-User`/`X-Role` headers from the web screen. With `WEB_USERS` set, the web server asks for a password and fills both headers itself (`app/ui/auth.py`); without it, anyone who reaches the screen can pick a role. On GKE the API has no external address, so only the web screen is reachable (port-forward, or the optional public load balancer); put IAP in front of it for real users.
 - **Read-only database role** for agent tools is described but not automated (`infra/terraform/data.tf`).
 - **One invoice per PO** is assumed when comparing billed and received quantities; partial deliveries across several invoices need cumulative tracking.
 - **Queue-driven scaling** reads Redis list lengths. Each worker has already taken up to `CELERY_CONCURRENCY` tasks off the list, so KEDA sees a little less backlog than there is.
