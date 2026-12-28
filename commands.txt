@@ -1,6 +1,6 @@
 # this below commands where to get this step 0 branch
 1. git branch <repo-url>
-2. cd crossexam-project
+2. cd Invoice-Handling-System
 3. git switch build/step-0-start
 4. ls #to check what are all files are present in the step0
 
@@ -27,12 +27,12 @@ origin  https://github.com/mayank953/crossexam-project.git (push)
 #Since your existing origin points to the original developer, rename it to upstream.
 git remote rename origin upstream
 Now add your own GitHub repository:
-git remote add origin https://github.com/YOUR-USERNAME/crossexam-project.git
+git remote add origin https://github.com/rakesh-itnal/Invoice-Handling-System.git
 
 #git remote -v
 Expected structure:
-origin    https://github.com/YOUR-USERNAME/crossexam-project.git (fetch)
-origin    https://github.com/YOUR-USERNAME/crossexam-project.git (push)
+origin    https://github.com/rakesh-itnal/Invoice-Handling-System.git (fetch)
+origin    https://github.com/rakesh-itnal/Invoice-Handling-System.git (push)
 upstream  https://github.com/mayank953/crossexam-project.git (fetch)
 upstream  https://github.com/mayank953/crossexam-project.git (push)
 
